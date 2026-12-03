@@ -4,6 +4,7 @@
 # `trusted: true`: Homebrew 7 refuses to load third-party taps until they are trusted.
 tap "oven-sh/bun", trusted: true
 tap "athevon/tokeneater", trusted: true
+tap "ubitquo/tap", trusted: true
 
 # CLI tools
 brew "alass"
@@ -66,6 +67,7 @@ cask "notion"
 cask "plex"
 cask "postman"
 cask "raycast"
+cask "ubitquo/tap/rook"            # Spaces on a grid; Accessibility and its other steps are in its Setup pane
 cask "sentry-cli"                 # a cask since Homebrew moved it out of core; token in ~/.sentryclirc
 cask "sublime-text"
 cask "the-unarchiver"

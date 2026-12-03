@@ -60,7 +60,7 @@ The run ends with this list, rendered from `home/.chezmoidata/manual.toml` plus 
 - [ ] Open a new terminal, then log out and back in once: scroll direction, Finder and Dock settings only apply at login
 - [ ] App Store apps still pending: sign in to the App Store, then `chezmoi apply`
 - [ ] `gh auth login --git-protocol https --web -s workflow` if you skipped it, then `chezmoi apply`: git pushes and the private tools need it
-- [ ] Grant permissions as apps ask: Raycast, BetterSnapTool, iStat Menus, Logi Options+, Docker Desktop (*Accessibility*)
+- [ ] Grant permissions as apps ask: Raycast, Rook, BetterSnapTool, iStat Menus, Logi Options+, Docker Desktop (*Accessibility*)
 - [ ] Create your desktops in Mission Control and turn on *Instant switching* in Rook's Settings › General
 - [ ] Sign in to AWS: `aws sso login --profile <name>` for each SSO profile in `~/.aws/config`, which the vault's note provides. An account that still uses access keys needs `aws configure` with the keys from its 1Password item; `~/.aws/credentials` is never managed
 - [ ] Restore what this public repo leaves out: on the personal Mac, the JDownloader backup from iCloud Drive `Config/jDownloader/`. Claude Code memory restores itself from iCloud Drive `Config/Claude/` (see below)
