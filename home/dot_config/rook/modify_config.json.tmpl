@@ -1,0 +1,31 @@
+#!/bin/sh
+# Rook's settings: the ones this repo declares, merged over the file on the Mac.
+#
+# Rook writes to config.json itself (its Settings window), and part of the file belongs to one Mac
+# only: `displays` and `names` are keyed by that Mac's display and Space identifiers, so they are
+# never declared here. chezmoi hands this script the current file on stdin and writes back what it
+# prints: every key declared in .chezmoitemplates/rook-config.json wins, lists are replaced whole,
+# and keys not declared here stay as they are. A setting changed in Rook's window that is declared
+# here comes back at the next apply; change it in the declared file to keep it.
+#
+# jq is the one macOS ships (/usr/bin/jq). If it fails, chezmoi leaves the file untouched.
+set -eu
+
+declared=$(cat <<'JSON'
+{{ includeTemplate "rook-config.json" . }}
+JSON
+)
+
+live=$(mktemp)
+trap 'rm -f "$live"' EXIT
+cat > "$live"
+[ -s "$live" ] || echo '{}' > "$live"
+
+merged=$(jq --argjson declared "$declared" '. * $declared' "$live")
+
+# Nothing to change: hand the file back byte for byte, so its formatting never counts as a change.
+if [ "$(jq -S . "$live")" = "$(printf '%s' "$merged" | jq -S .)" ]; then
+  cat "$live"
+else
+  printf '%s\n' "$merged"
+fi

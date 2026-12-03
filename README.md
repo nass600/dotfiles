@@ -146,7 +146,7 @@ dotfiles
     │   └── run_after_99-summary.sh.tmpl          what could not be done, then what only you can do
     ├── dot_zshrc · dot_zprofile · dot_p10k.zsh*  shell and prompt (+ dot_zshrc.local.tmpl from the vault's note)
     ├── dot_gitconfig.tmpl · dot_gitignore        git
-    ├── dot_config/                               ghostty, micro, homebrew (curl timeout), mise (from runtimes.toml), 1Password ssh agent vault, git's second identity (from the vault's note)
+    ├── dot_config/                               ghostty, micro, homebrew (curl timeout), mise (from runtimes.toml), 1Password ssh agent vault, git's second identity (from the vault's note), Rook's settings (merged into the Mac's file on every apply; its per-Mac displays and Space names stay out)
     ├── dot_local/bin/claude-backup               Claude Code memory to iCloud Drive, and back
     ├── private_dot_ssh/                          ssh config (hosts from the vault's note) and router public key, both from 1Password
     ├── private_dot_aws/                          AWS CLI profiles (from the vault's note; no keys, credentials are not managed)

@@ -1,0 +1,7 @@
+{
+  "defaultGrid": { "cols": 2, "rows": 2 },
+  "hotkeys": { "modifiers": ["ctrl", "cmd"], "overview": "g" },
+  "instantSwitching": true,
+  "overview": { "tiles": "number" },
+  "wrap": false
+}
