@@ -16,5 +16,7 @@ shell-integration = zsh
 cursor-style = block
 cursor-style-blink = false
 
-# Scrollback
-scrollback-limit = 10000
+# Scrollback: both limits off. The byte limit is in bytes, not lines, so a small number
+# here keeps only a screen or two of history.
+scrollback-limit-bytes = unlimited
+scrollback-limit-lines = unlimited
