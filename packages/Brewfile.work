@@ -1,6 +1,6 @@
 # The work bundle (apps = work). Generic tools for any employer; nothing here names one.
 
-tap "atlassian/acli"
+tap "atlassian/acli", trusted: true
 
 brew "acli"
 brew "ffmpeg-full"                # keg-only, beside ffmpeg: libass for burned-in captions in demo videos
