@@ -15,7 +15,10 @@ file here. CI enforces this with the `FORBIDDEN_PATTERNS` secret.
   redirect its output. Install logic belongs in the `.chezmoiscripts` steps, not here.
 - **Three subcommands, no more.** Rarer jobs are typed as chezmoi commands.
 - **Applying never upgrades.** The steps keep `--no-upgrade`; upgrades happen only in
-  `dotfiles upgrade`, without `--greedy`.
+  `dotfiles upgrade`.
+- **`dotfiles upgrade` upgrades everything Homebrew offers,** self-updating apps included (Homebrew 7's
+  default for a plain `brew upgrade`). Do not set `HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS` and do
+  not pass `--greedy`.
 - **Hints printed to the user name `dotfiles install`,** not `chezmoi apply`, except where chezmoi
   failed before it could write the command.
 
