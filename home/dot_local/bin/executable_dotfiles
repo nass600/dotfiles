@@ -1,0 +1,129 @@
+#!/bin/bash
+# The one command for this setup. A thin wrapper: every tool it runs prints straight to the terminal,
+# nothing is filtered or hidden, and the step logs stay in ~/Library/Logs/dotfiles.
+#
+#   dotfiles install   write the files and install what is declared but missing; upgrades nothing
+#                      (`chezmoi apply`; extra arguments are passed on to it)
+#   dotfiles upgrade   pull this repo, upgrade Homebrew formulae and casks, mise runtimes, uv tools
+#                      and App Store apps, then `dotfiles install`
+#   dotfiles status    read-only report: repo, pending file changes, declared but missing,
+#                      installed but not declared, outdated
+#
+# Run it from a terminal: Homebrew casks, the App Store and the power step ask for your password.
+# Keep it to these three subcommands. Anything rarer (`chezmoi init --prompt`, `chezmoi edit`) is
+# typed as it is.
+set -uo pipefail
+
+if { [ -t 1 ] || [ -n "${CLICOLOR_FORCE:-}" ]; } && [ -z "${NO_COLOR:-}" ]; then
+    C_CYAN=$'\033[36m' C_GREEN=$'\033[32m' C_RED=$'\033[31m' C_DIM=$'\033[2m' C_OFF=$'\033[0m'
+else
+    C_CYAN='' C_GREEN='' C_RED='' C_DIM='' C_OFF=''
+fi
+
+usage() {
+    cat <<'EOF'
+dotfiles install   write the files and install what is declared but missing (upgrades nothing)
+dotfiles upgrade   pull the repo, upgrade everything installed, then install
+dotfiles status    what is pending, missing, undeclared or outdated (changes nothing)
+EOF
+}
+
+die() { printf 'dotfiles: %s\n' "$*" >&2; exit 1; }
+
+if ! command -v brew >/dev/null 2>&1 && [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+command -v chezmoi >/dev/null 2>&1 || die "chezmoi is not installed: run the installer from the README first"
+
+# The heading names the exact command that follows, so its output can be told apart from the next one's.
+heading() { printf '\n%s==> %s%s  %s%s%s\n' "$C_CYAN" "$1" "$C_OFF" "$C_DIM" "$2" "$C_OFF"; }
+
+# The Brewfiles that apply to this Mac, concatenated: the shared one plus its app bundle's.
+brewfiles() {
+    local src apps
+    src="$(chezmoi execute-template '{{ .chezmoi.workingTree }}')/packages" || return
+    apps="$(chezmoi execute-template '{{ .apps }}')" || return
+    cat "$src/Brewfile" "$src/Brewfile.$apps"
+}
+
+# --- upgrade ---
+# A step that fails is listed at the end and the rest still run, like the steps of an apply.
+# Only Ctrl-C stops the run.
+FAILED=()
+step() {
+    local label="$1" rc=0
+    shift
+    if ! command -v "$1" >/dev/null 2>&1; then
+        heading "$label" "skipped: $1 is not installed"
+        return 0
+    fi
+    heading "$label" "$*"
+    "$@" || rc=$?
+    if [ "$rc" = 130 ]; then
+        echo ""
+        echo "Stopped by Ctrl-C. Run \`dotfiles upgrade\` again: what is already current is skipped."
+        exit 130
+    fi
+    [ "$rc" = 0 ] || FAILED+=("$label: \`$*\` exited $rc")
+}
+
+cmd_upgrade() {
+    local src
+    trap 'exit 130' INT
+    src="$(chezmoi execute-template '{{ .chezmoi.workingTree }}')" || die "chezmoi is not initialised: run the installer from the README first"
+
+    # Fast-forward only: local commits or edits that are in the way make it fail, and it says so.
+    # A newer version of this script arrives with the install at the end and is used from the next run.
+    step "dotfiles repo" git -C "$src" pull --ff-only
+    step "Homebrew index" brew update
+    step "Homebrew formulae and casks" brew upgrade
+    step "mise runtimes and tools" mise upgrade
+    step "uv tools" uv tool upgrade --all
+    step "App Store apps" mas upgrade
+    step "install" chezmoi apply
+
+    echo ""
+    if [ "${#FAILED[@]}" = 0 ]; then
+        printf '%sUpgrade finished: every step succeeded.%s\n' "$C_GREEN" "$C_OFF"
+        return 0
+    fi
+    printf '%s%s step(s) failed; the others ran.%s Their output is above.\n' "$C_RED" "${#FAILED[@]}" "$C_OFF"
+    printf '  - %s\n' "${FAILED[@]}"
+    return 1
+}
+
+# --- status ---
+# Changes nothing on the Mac. Each check prints its own output in full; a check that exits non-zero
+# only means it found something.
+cmd_status() {
+    local src
+    src="$(chezmoi execute-template '{{ .chezmoi.workingTree }}')" || die "chezmoi is not initialised: run the installer from the README first"
+
+    heading "dotfiles repo" "git fetch, git status -sb"
+    git -C "$src" fetch --quiet || true
+    git -C "$src" status -sb || true
+
+    heading "pending file changes" "chezmoi status --exclude=scripts (empty: none; needs 1Password unlocked)"
+    chezmoi status --exclude=scripts || true
+
+    heading "declared but missing" "brew bundle check --verbose --no-upgrade, mise ls --missing"
+    brewfiles | brew bundle check --verbose --no-upgrade --file=- || true
+    command -v mise >/dev/null 2>&1 && { mise ls --missing || true; }
+
+    heading "installed but not declared" "brew bundle cleanup (lists only)"
+    brewfiles | brew bundle cleanup --file=- || true
+
+    heading "outdated" "brew outdated --verbose, mise outdated, mas outdated (empty: none)"
+    brew outdated --verbose || true
+    command -v mise >/dev/null 2>&1 && { mise outdated || true; }
+    command -v mas >/dev/null 2>&1 && { mas outdated || true; }
+    return 0
+}
+
+case "${1:-}" in
+install) shift; exec chezmoi apply "$@" ;;
+upgrade) cmd_upgrade ;;
+status)  cmd_status ;;
+""|help|-h|--help) usage ;;
+*) usage >&2; exit 2 ;;
+esac

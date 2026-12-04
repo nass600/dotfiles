@@ -47,7 +47,7 @@ if [ "${#pending[@]}" = 0 ]; then
 fi
 
 echo "Power: ${#pending[@]} sleep timer(s) to set."
-hint="run chezmoi apply from a terminal so sudo can ask for your password"
+hint="run dotfiles install from a terminal so sudo can ask for your password"
 
 # Ask for the password once, on its own line, instead of in the middle of a progress line.
 if ! sudo -n true 2>/dev/null; then

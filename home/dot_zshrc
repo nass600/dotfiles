@@ -106,15 +106,6 @@ alias ls="gls -GFh --color=always"
 alias main="git pull origin main --rebase && git fetch --tags"
 alias gpf="git pull origin main --rebase && git fetch --tags"
 
-# --- Homebrew drift ---
-# Lists what is installed but declared in neither Brewfile. Add it to a Brewfile or let it go.
-brewdrift() {
-    local src apps
-    src="$(chezmoi execute-template '{{ .chezmoi.workingTree }}')/packages" || return
-    apps="$(chezmoi execute-template '{{ .apps }}')" || return
-    cat "$src/Brewfile" "$src/Brewfile.$apps" | brew bundle cleanup --file=-
-}
-
 # --- Zsh syntax highlighting theme ---
 typeset -A ZSH_HIGHLIGHT_STYLES
 ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=9,bold'

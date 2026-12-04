@@ -35,10 +35,10 @@ The run takes 30 to 60 minutes, most of it downloading, and prints what it is do
 6. **App Store apps**: installed only if the App Store is signed in, otherwise listed as pending. Never blocks the rest. `mas` asks for your password when run outside the installer
 
 > [!TIP]
-> **Nothing stops the run.** Every step checks what is missing, installs only that, and carries on past failures; the last step prints one list of everything that could not be done, each with its reason and the fix. `chezmoi apply` retries exactly those. Ctrl-C is safe for the same reason. Every step also writes its full output to `~/Library/Logs/dotfiles/<step>.log`.
+> **Nothing stops the run.** Every step checks what is missing, installs only that, and carries on past failures; the last step prints one list of everything that could not be done, each with its reason and the fix. `dotfiles install` retries exactly those. Ctrl-C is safe for the same reason. Every step also writes its full output to `~/Library/Logs/dotfiles/<step>.log`.
 
 > [!NOTE]
-> A package that fails **within seconds** with a connection error means its download host is unreachable from the current network, not a broken setup. Spanish ISPs black-hole some Cloudflare address ranges during LaLiga matches, which is enough to take out a vendor's download server for an evening. The installer gives up on such a host after about 30 seconds, reports it, and carries on; run `chezmoi apply` later.
+> A package that fails **within seconds** with a connection error means its download host is unreachable from the current network, not a broken setup. Spanish ISPs black-hole some Cloudflare address ranges during LaLiga matches, which is enough to take out a vendor's download server for an evening. The installer gives up on such a host after about 30 seconds, reports it, and carries on; run `dotfiles install` later.
 
 <details>
 <summary>Other ways to run it</summary>
@@ -58,8 +58,8 @@ DOTFILES_BRANCH=my-branch sh -c "$(curl -fsSL https://raw.githubusercontent.com/
 The run ends with this list, rendered from `home/.chezmoidata/manual.toml` plus notes the steps add. macOS does not let a script do any of it.
 
 - [ ] Open a new terminal, then log out and back in once: scroll direction, Finder and Dock settings only apply at login
-- [ ] App Store apps still pending: sign in to the App Store, then `chezmoi apply`
-- [ ] `gh auth login --git-protocol https --web -s workflow` if you skipped it, then `chezmoi apply`: git pushes and the private tools need it
+- [ ] App Store apps still pending: sign in to the App Store, then `dotfiles install`
+- [ ] `gh auth login --git-protocol https --web -s workflow` if you skipped it, then `dotfiles install`: git pushes and the private tools need it
 - [ ] Grant permissions as apps ask: Raycast, Rook, BetterSnapTool, iStat Menus, Logi Options+, Docker Desktop (*Accessibility*)
 - [ ] Create your desktops in Mission Control and turn on *Instant switching* in Rook's Settings › General
 - [ ] Sign in to AWS: `aws sso login --profile <name>` for each SSO profile in `~/.aws/config`, which the vault's note provides. An account that still uses access keys needs `aws configure` with the keys from its 1Password item; `~/.aws/credentials` is never managed
@@ -67,21 +67,29 @@ The run ends with this list, rendered from `home/.chezmoidata/manual.toml` plus 
 - [ ] Apps Homebrew no longer ships because they are unsigned: [MakeMKV](https://www.makemkv.com/download/), [rar](https://www.rarlab.com/download.htm). Download if needed and allow them once under *Privacy & Security*. Extracting rar archives works without them (`unar`, The Unarchiver)
 
 > [!NOTE]
-> Back those two up **before** wiping a Mac. JDownloader: *Settings → Backup → Create backup*. Claude Code memory (`~/.claude/projects`) is backed up daily to iCloud Drive `Config/Claude/` by `claude-backup`, run from a launch agent; run `claude-backup` once by hand right before the wipe, and the first `chezmoi apply` on the new Mac restores the newest archive for that hostname (four are kept per Mac).
+> Back those two up **before** wiping a Mac. JDownloader: *Settings → Backup → Create backup*. Claude Code memory (`~/.claude/projects`) is backed up daily to iCloud Drive `Config/Claude/` by `claude-backup`, run from a launch agent; run `claude-backup` once by hand right before the wipe, and the first install on the new Mac restores the newest archive for that hostname (four are kept per Mac).
 
 ## 🛠 Day to day
 
 The repo lives at `~/Workspace/nass600/jarvis/dotfiles`, inside the [jarvis](https://github.com/nass600/jarvis) group repo, and that clone is chezmoi's source directory.
 
+One command, `dotfiles`, from a terminal:
+
 ```sh
-chezmoi cd                      # the home/ folder of this repo
-chezmoi edit ~/.zshrc           # edit a managed file
-chezmoi diff                    # preview
-chezmoi apply                   # write files; installs whatever is missing from the Brewfiles / runtimes.toml
-mise upgrade                    # newer node/python/tool versions, when you decide
-brewdrift                       # installed but not in any Brewfile
-brew bundle check --verbose --file=packages/Brewfile   # in a Brewfile but not installed (from the repo root)
+dotfiles install    # write the files and install whatever is declared but missing; upgrades nothing
+dotfiles upgrade    # pull this repo, upgrade everything installed, then install
+dotfiles status     # what is pending, missing, undeclared or outdated; changes nothing
 ```
+
+| | Runs | When |
+|---|---|---|
+| `dotfiles install` | `chezmoi apply` | After editing the repo or the vault's note. Fast: a few seconds when nothing is missing |
+| `dotfiles upgrade` | `git pull --ff-only` here, `brew update`, `brew upgrade` (formulae and casks), `mise upgrade`, `uv tool upgrade --all`, `mas upgrade`, then `chezmoi apply` | When you decide to bring the Mac up to date. Asks for your password when an app or the App Store needs it, and quits apps it upgrades |
+| `dotfiles status` | `git status`, `chezmoi status`, `brew bundle check`, `brew bundle cleanup` (listing only), `brew outdated`, `mise outdated`, `mas outdated` | Before either of the above, to see what they would do |
+
+It is a thin wrapper (`~/.local/bin/dotfiles`): each tool prints straight to the terminal under a one-line heading, and nothing is filtered. A step of `upgrade` that fails is listed at the end and the rest still run. Apps that update themselves (browsers, 1Password, Slack) are left to do so: `brew upgrade` runs without `--greedy`. Nothing is ever uninstalled; `status` lists what is installed but in no Brewfile, to add or `brew uninstall` by hand.
+
+chezmoi is still there underneath for the rare cases: `chezmoi cd` (this repo's `home/` folder), `chezmoi edit ~/.zshrc`, `chezmoi diff`.
 
 | To change | Edit |
 |---|---|
@@ -147,6 +155,7 @@ dotfiles
     ├── dot_zshrc · dot_zprofile · dot_p10k.zsh*  shell and prompt (+ dot_zshrc.local.tmpl from the vault's note)
     ├── dot_gitconfig.tmpl · dot_gitignore        git
     ├── dot_config/                               ghostty, micro, homebrew (curl timeout), mise (from runtimes.toml), 1Password ssh agent vault, git's second identity (from the vault's note), Rook's settings (merged into the Mac's file on every apply; its per-Mac displays and Space names stay out)
+    ├── dot_local/bin/dotfiles                    the `dotfiles` command: install, upgrade, status
     ├── dot_local/bin/claude-backup               Claude Code memory to iCloud Drive, and back
     ├── private_dot_ssh/                          ssh config (hosts from the vault's note) and router public key, both from 1Password
     ├── private_dot_aws/                          AWS CLI profiles (from the vault's note; no keys, credentials are not managed)
@@ -156,11 +165,11 @@ dotfiles
     └── private_Library/                          Cursor and MKVToolNix settings, the claude-backup launch agent (claude_backup = true)
 ```
 
-Files use chezmoi's [naming](https://www.chezmoi.io/reference/source-state-attributes/): `dot_` → `.`, `private_` → owner-only, `.tmpl` → templated, `create_` → seeded once and then left to the app (Claude, Cursor, MKVToolNix rewrite their own settings). Scripts: `run_once_` runs once per machine, `run_` on every apply.
+Files use chezmoi's [naming](https://www.chezmoi.io/reference/source-state-attributes/): `dot_` → `.`, `private_` → owner-only, `.tmpl` → templated, `create_` → seeded once and then left to the app (Claude, Cursor, MKVToolNix rewrite their own settings). Scripts: `run_once_` runs once per machine, `run_` on every apply (`dotfiles install`).
 
 Three tools own the state: chezmoi for files and secrets, Homebrew for packages and apps, [mise](https://mise.jdx.dev) for node, python and their global tools (`~/.config/mise/config.toml` is rendered from `runtimes.toml`). The scripts only cover what none of them does: sleep timers, Cursor extensions, launch agents, Claude Code memory, App Store sign-in, and the two private PyPI tools that mise cannot see.
 
-Every step follows the same contract: find out what is missing (a few seconds when nothing is), install only that one item at a time with a `[n/N] name … ok 41s` line each, and record what failed instead of stopping. An item that needs another step's work, say a `uv` tool when the `uv` formula is absent, fails with a hint pointing at that step. The last step prints the whole list; `chezmoi apply` retries only what is still missing. Only Ctrl-C ends a run early.
+Every step follows the same contract: find out what is missing (a few seconds when nothing is), install only that one item at a time with a `[n/N] name … ok 41s` line each, and record what failed instead of stopping. An item that needs another step's work, say a `uv` tool when the `uv` formula is absent, fails with a hint pointing at that step. The last step prints the whole list; `dotfiles install` retries only what is still missing. Only Ctrl-C ends a run early.
 
 CI applies the repo into a scratch home for each app bundle and checks that templates render, scripts pass shellcheck, nothing leaks from the repo into `$HOME` and no forbidden pattern is committed. It does not install packages.
 

@@ -52,7 +52,7 @@ install_app() { mas install "$1" || mas get "$1"; }
 
 step_total ${#missing[@]}
 for i in "${missing[@]}"; do
-    run_item "${names[$i]}" "sign in to the App Store (Apple ID), then chezmoi apply from a terminal so sudo can ask for your password" install_app "${ids[$i]}"
+    run_item "${names[$i]}" "sign in to the App Store (Apple ID), then dotfiles install from a terminal so sudo can ask for your password" install_app "${ids[$i]}"
 done
 step_done "App Store"
 exit 0

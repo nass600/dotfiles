@@ -164,7 +164,7 @@ run_check() {
             if [ "$brew_rc" = 0 ]; then
                 row "Homebrew packages and App Store apps" ok
             elif [ "$missing" != 0 ]; then
-                row "Homebrew packages and App Store apps" fail "$missing missing: run chezmoi apply (App Store apps need a signed-in App Store)"
+                row "Homebrew packages and App Store apps" fail "$missing missing: run dotfiles install (App Store apps need a signed-in App Store)"
             else
                 row "Homebrew packages and App Store apps" fail "could not check: $(printf '%s\n' "$report" | tail -1)"
             fi
@@ -195,7 +195,7 @@ echo "  5. App Store apps            only installs if the App Store is signed in
 echo "  6. GitHub CLI                optional: sign in for releases and pull requests (git itself uses the 1Password ssh key)"
 echo ""
 echo "Takes 30 to 60 minutes, most of it downloading. No single item can stop the run: whatever fails is"
-echo "listed at the end with what to do about it, and \`chezmoi apply\` retries only that. Ctrl-C is safe"
+echo "listed at the end with what to do about it, and \`dotfiles install\` retries only that. Ctrl-C is safe"
 echo "at any point for the same reason. Every step also logs to $LOG_DIR/"
 
 # --- sudo, once ---
@@ -300,8 +300,9 @@ banner "Summary"
 run_check || true
 echo ""
 case "$APPLY_RC" in
-    0)   echo "The apply finished. Anything it could not do is in the list above; \`chezmoi apply\` retries exactly that." ;;
-    130) echo "The apply was interrupted. Run \`chezmoi apply\` to continue: what is already in place is skipped." ;;
+    0)   echo "The apply finished. Anything it could not do is in the list above; \`dotfiles install\` retries exactly that."
+         echo "From now on, in a new terminal: \`dotfiles install\` after changing the repo, \`dotfiles upgrade\` to bring everything up to date." ;;
+    130) echo "The apply was interrupted. Run \`dotfiles install\` to continue: what is already in place is skipped." ;;
     *)   echo "chezmoi stopped before the end (exit $APPLY_RC). The error above is usually a file it could not write,"
          echo "for example a 1Password item it could not read. Fix the cause and run: chezmoi apply" ;;
 esac
@@ -310,7 +311,7 @@ if [ -f "$LOG_DIR/manual.txt" ]; then
     printf '%s●%s %sLeft to do by hand%s\n' "$C_YELLOW" "$C_OFF" "$C_BOLD" "$C_OFF"
     [ "$APPLY_RC" = 0 ] || echo "  - run chezmoi apply first; this list is from the last apply that reached the end"
     if ! gh auth status >/dev/null 2>&1; then
-        echo "  - gh not signed in: gh auth login --git-protocol https --web -s workflow (git pushes, private tools, releases), then chezmoi apply"
+        echo "  - gh not signed in: gh auth login --git-protocol https --web -s workflow (git pushes, private tools, releases), then dotfiles install"
     fi
     sed 's/^/  - /' "$LOG_DIR/manual.txt"
 fi

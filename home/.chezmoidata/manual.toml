@@ -1,5 +1,5 @@
 # What macOS does not let a script do. The summary step prints this list at the end of every
-# `chezmoi apply` (and the installer repeats it last), after whatever the steps added themselves.
+# apply (and the installer repeats it last), after whatever the steps added themselves.
 
 [manual]
     all = [

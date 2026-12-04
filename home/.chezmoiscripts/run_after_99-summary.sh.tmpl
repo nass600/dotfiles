@@ -15,7 +15,7 @@ if [ ! -s "$FAIL_FILE" ]; then
 else
     n=$(grep -c . "$FAIL_FILE")
     printf '  %s%s item(s) could not be done this time.%s Nothing else waited for them;\n' "$C_RED" "$n" "$C_OFF"
-    echo "  fix the cause where there is one and run \`chezmoi apply\`: only these are retried."
+    echo "  fix the cause where there is one and run \`dotfiles install\`: only these are retried."
     echo ""
     while IFS=$'\t' read -r step item reason hint; do
         printf '  %s%-22s%s %s%s%s\n' "$C_DIM" "$step" "$C_OFF" "$C_BOLD" "$item" "$C_OFF"

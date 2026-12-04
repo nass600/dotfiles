@@ -65,7 +65,7 @@ brew_install_plan() {
         echo "Homebrew $label: could not check what is missing."
         step_total 1
         item_begin "(brew bundle check)"
-        item_fail "$BREW_CHECK_ERROR" "Homebrew itself is unhappy: brew doctor, then chezmoi apply"
+        item_fail "$BREW_CHECK_ERROR" "Homebrew itself is unhappy: brew doctor, then dotfiles install"
         rm -f "$missing"
         return 0
     fi

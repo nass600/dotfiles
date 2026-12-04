@@ -68,7 +68,7 @@ run_item() {
         printf '%sinterrupted%s\n' "$C_YELLOW" "$C_OFF"
         rm -f "$out"
         echo ""
-        echo "Stopped by Ctrl-C. Run \`chezmoi apply\` to resume: what is already in place is skipped."
+        echo "Stopped by Ctrl-C. Run \`dotfiles install\` to resume: what is already in place is skipped."
         exit 130
     else
         item_fail "$(first_error "$out")" "$hint"

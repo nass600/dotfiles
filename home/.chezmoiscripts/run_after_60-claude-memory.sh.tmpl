@@ -15,7 +15,7 @@ fi
 
 echo "Claude Code memory: restoring from iCloud Drive."
 step_total 1
-run_item "claude memory" "wait for iCloud Drive to finish downloading Config/Claude, then chezmoi apply or claude-backup --restore" "$HOME/.local/bin/claude-backup" --restore
+run_item "claude memory" "wait for iCloud Drive to finish downloading Config/Claude, then dotfiles install or claude-backup --restore" "$HOME/.local/bin/claude-backup" --restore
 step_done "Claude Code memory"
 exit 0
 {{- end -}}

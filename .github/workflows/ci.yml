@@ -47,6 +47,8 @@ jobs:
         run: |
           sh -n install.sh
           shellcheck -S warning install.sh
+          bash -n home/dot_local/bin/executable_dotfiles
+          shellcheck -S warning home/dot_local/bin/executable_dotfiles
 
       - name: Brewfiles parse
         run: |
