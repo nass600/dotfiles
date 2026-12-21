@@ -94,7 +94,7 @@ chezmoi is still there underneath for the rare cases: `chezmoi cd` (this repo's 
 | To change | Edit |
 |---|---|
 | 📦 Apps | `packages/Brewfile` (every Mac), `Brewfile.personal` or `Brewfile.work` (the bundle named by `apps` in the vault's `dotfiles` note) |
-| 🧰 Node, Python, npm and PyPI tools (via mise), Cursor extensions, apps built from source | `home/.chezmoidata/runtimes.toml` |
+| 🧰 Node, Python, Rust, npm and PyPI tools (via mise), Cursor extensions, apps built from source | `home/.chezmoidata/runtimes.toml` |
 | 🏠 ssh hosts, AWS profiles, shell extras, git email, prompt colour | The `dotfiles` secure note in the vault (fields below). Pasted into `~/.ssh/config`, `~/.aws/config`, `~/.zshrc.local`, `~/.gitconfig` (and `~/.config/git/identity` for a folder with its own email), `~/.p10k.zsh.local` |
 | 🔐 GitHub access | https through the `gh` credential helper (token in the Keychain, no prompts); `~/.gitconfig` rewrites ssh GitHub remotes to https. The 1Password agent serves the other ssh hosts |
 | 💻 Which vault this Mac belongs to | `chezmoi init --prompt` |
@@ -134,7 +134,7 @@ dotfiles
 ├── .chezmoiroot                                  tells chezmoi the dotfiles live in home/
 └── home/                                         mirrors $HOME
     ├── .chezmoi.toml.tmpl                        init prompt: which vault, from `op vault list`; identity from its note; Homebrew env
-    ├── .chezmoidata/runtimes.toml                node, python, npm/PyPI tools, extensions, source builds
+    ├── .chezmoidata/runtimes.toml                node, python, rust, npm/PyPI tools, extensions, source builds
     ├── .chezmoidata/manual.toml                  the "left to do by hand" list, per app bundle
     ├── .chezmoitemplates/
     │   ├── log.sh                                logging header shared by the scripts
@@ -167,7 +167,7 @@ dotfiles
 
 Files use chezmoi's [naming](https://www.chezmoi.io/reference/source-state-attributes/): `dot_` → `.`, `private_` → owner-only, `.tmpl` → templated, `create_` → seeded once and then left to the app (Claude, Cursor, MKVToolNix rewrite their own settings). Scripts: `run_once_` runs once per machine, `run_` on every apply (`dotfiles install`).
 
-Three tools own the state: chezmoi for files and secrets, Homebrew for packages and apps, [mise](https://mise.jdx.dev) for node, python and their global tools (`~/.config/mise/config.toml` is rendered from `runtimes.toml`). The scripts only cover what none of them does: sleep timers, Cursor extensions, launch agents, Claude Code memory, App Store sign-in, and the two private PyPI tools that mise cannot see.
+Three tools own the state: chezmoi for files and secrets, Homebrew for packages and apps, [mise](https://mise.jdx.dev) for node, python, rust and their global tools (`~/.config/mise/config.toml` is rendered from `runtimes.toml`). The scripts only cover what none of them does: sleep timers, Cursor extensions, launch agents, Claude Code memory, App Store sign-in, and the two private PyPI tools that mise cannot see.
 
 Every step follows the same contract: find out what is missing (a few seconds when nothing is), install only that one item at a time with a `[n/N] name … ok 41s` line each, and record what failed instead of stopping. An item that needs another step's work, say a `uv` tool when the `uv` formula is absent, fails with a hint pointing at that step. The last step prints the whole list; `dotfiles install` retries only what is still missing. Only Ctrl-C ends a run early.
 

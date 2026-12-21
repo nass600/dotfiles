@@ -30,7 +30,7 @@ brew "libuv"
 brew "mas"
 brew "media-info"
 brew "micro"
-brew "mise"                       # node, python and their global tools (see runtimes.toml)
+brew "mise"                       # node, python, rust and their global tools (see runtimes.toml)
 brew "mkvtoolnix"
 brew "openjdk"
 brew "postgresql@18", link: true # keg-only; keep psql on PATH
